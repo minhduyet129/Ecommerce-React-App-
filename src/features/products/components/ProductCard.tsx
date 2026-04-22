@@ -7,7 +7,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   return (
     <Link to={`/products/${product.id}`}
-    className="bg-white rounded-lg shodow-md overflow-hidden hover:shodow-lg transition-shadow">
+    className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
       {/* Ảnh sản phẩm */}
       <div className="h-48 p-4 flex items-center justify-center bg-gray-100">
         <img
