@@ -1,12 +1,19 @@
 import { useParams, Link } from "react-router-dom";
 import { useGetProductByIdQuery } from "../features/products/api/productApi";
 import { Button } from "../components/common/Button";
+import { useAppDispatch } from "../hooks/redux";
+import { addToCart } from "../features/cart/slices/cartSlice";
 
 export function ProductDetailPage() {
   const { id } = useParams();
   const productId = Number(id);
   const { data: product, isLoading, error } = useGetProductByIdQuery(productId);
-
+  const dispatch = useAppDispatch();
+  const handleAddToCart = () =>{
+    if(product){
+      dispatch(addToCart(product));
+    }
+  }
   if (isLoading) {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
@@ -71,7 +78,7 @@ export function ProductDetailPage() {
           <p className="text-gray-600 mb-6">{product.description}</p>
 
           {/* Nút thêm vào giỏ - sẽ làm ở ngày sau */}
-          <Button className="w-full md:w-auto">Add to Cart</Button>
+          <Button onClick={handleAddToCart} className="w-full md:w-auto">Add to Cart</Button>
         </div>
       </div>
     </div>
