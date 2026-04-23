@@ -2,6 +2,7 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
 }
+
 export function Input({
   label,
   error,
@@ -12,23 +13,26 @@ export function Input({
   const inputId = id || props.name;
 
   return (
-    <div className="w-full">
+    <div className="w-full space-y-2">
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-sm font-medium text-gray-700 mb-1"
+          className="block text-xs font-black uppercase tracking-widest text-slate-900 ml-1"
         >
           {label}
         </label>
       )}
       <input
         id={inputId}
-        className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
-        ${error ? "border-red-500" : "border-gray-300"}
+        className={`w-full px-5 py-4 bg-white border-2 rounded-2xl transition-all duration-200 outline-none
+        ${error 
+          ? "border-red-100 bg-red-50 text-red-900 focus:border-red-500" 
+          : "border-slate-100 text-slate-900 focus:border-primary-600 focus:bg-white"
+        }
         ${className}`}
         {...props}
       />
-      {error && <p className="text-sm text-red-500 mt-1">{error}</p>}
+      {error && <p className="text-xs font-bold text-red-500 ml-1 animate-fade-in">{error}</p>}
     </div>
   );
 }

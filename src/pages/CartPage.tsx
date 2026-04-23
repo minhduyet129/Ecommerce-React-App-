@@ -1,158 +1,155 @@
-import { Link } from 'react-router-dom';
-import { useAppSelector } from '../hooks/redux';
-import { useAppDispatch } from '../hooks/redux';
+import { useAppSelector, useAppDispatch } from "../hooks/redux";
 import {
   selectCartItems,
   selectCartTotal,
   removeFromCart,
   updateQuantity,
   clearCart,
-} from '../features/cart/slices/cartSlice';
-import { Button } from '../components/common/Button';
+} from "../features/cart/slices/cartSlice";
+import { Link } from "react-router-dom";
 
 export function CartPage() {
+  const items = useAppSelector(selectCartItems);
+  const total = useAppSelector(selectCartTotal);
   const dispatch = useAppDispatch();
-  const cartItems = useAppSelector(selectCartItems);
-  const cartTotal = useAppSelector(selectCartTotal);
 
-  // Trường hợp giỏ trống
-  if (cartItems.length === 0) {
+  if (items.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">Shopping Cart</h1>
-        <p className="text-gray-600 mb-6">Your cart is empty</p>
-        <Link to="/products">
-          <Button>Continue Shopping</Button>
-        </Link>
+      <div className="container-custom py-32 text-center">
+        <div className="inline-flex p-8 bg-slate-50 rounded-3xl text-slate-300 mb-8">
+          <svg className="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <h2 className="text-3xl font-black text-slate-900 mb-4 tracking-tight">Your cart is empty</h2>
+        <p className="text-slate-500 mb-10 max-w-sm mx-auto">Looks like you haven't added anything to your cart yet. Start exploring our collections!</p>
+        <Link to="/products" className="btn btn-primary px-10">Start Shopping</Link>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">
-          Shopping Cart ({cartItems.length} items)
-        </h1>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => dispatch(clearCart())}
-        >
-          Clear Cart
-        </Button>
+    <div className="bg-slate-50 min-h-screen pb-24">
+      <div className="bg-white border-b border-slate-100 py-16 mb-12">
+        <div className="container-custom">
+           <h1 className="text-5xl font-black text-slate-900 tracking-tight">Shopping Bag</h1>
+           <p className="text-slate-500 mt-2">You have {items.length} items in your cart</p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Danh sách sản phẩm */}
-        <div className="lg:col-span-2 space-y-4">
-          {cartItems.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white rounded-lg shadow p-4 flex gap-4"
-            >
-              {/* Ảnh */}
-              <Link to={`/products/${item.id}`}>
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  className="w-24 h-24 object-contain bg-gray-100 rounded"
-                />
-              </Link>
+      <div className="container-custom">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
+          {/* Cart Items */}
+          <div className="lg:col-span-2 space-y-6">
+            {items.map((item) => (
+              <div key={item.id} className="card p-6 flex flex-col sm:flex-row gap-8 items-center animate-fade-in">
+                <div className="w-32 h-40 bg-slate-50 rounded-2xl p-4 flex-shrink-0 flex items-center justify-center">
+                  <img src={item.image} alt={item.title} className="max-h-full object-contain" />
+                </div>
+                
+                <div className="flex-grow space-y-2 text-center sm:text-left">
+                  <p className="text-[10px] font-black text-primary-600 uppercase tracking-widest">{item.category}</p>
+                  <h3 className="text-xl font-bold text-slate-900 line-clamp-1">{item.title}</h3>
+                  <p className="text-2xl font-black text-slate-900">${item.price}</p>
+                </div>
 
-              {/* Thông tin */}
-              <div className="flex-1">
-                <Link
-                  to={`/products/${item.id}`}
-                  className="font-medium text-gray-900 hover:text-blue-600"
-                >
-                  {item.title}
-                </Link>
-                <p className="text-blue-600 font-bold">${item.price}</p>
-
-                {/* Số lượng */}
-                <div className="flex items-center gap-4 mt-2">
-                  <div className="flex items-center border rounded">
-                    <button
-                      onClick={() =>
-                        dispatch(
-                          updateQuantity({
-                            id: item.id,
-                            quantity: item.quantity - 1,
-                          })
-                        )
-                      }
-                      className="px-3 py-1 hover:bg-gray-100"
+                <div className="flex flex-col items-center sm:items-end gap-6">
+                  <div className="flex items-center border-2 border-slate-100 rounded-xl bg-slate-50">
+                    <button 
+                      onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity - 1 }))}
+                      className="p-3 text-slate-400 hover:text-primary-600 transition-colors font-bold"
                     >
                       -
                     </button>
-                    <span className="px-3">{item.quantity}</span>
-                    <button
-                      onClick={() =>
-                        dispatch(
-                          updateQuantity({
-                            id: item.id,
-                            quantity: item.quantity + 1,
-                          })
-                        )
-                      }
-                      className="px-3 py-1 hover:bg-gray-100"
+                    <span className="w-10 text-center font-black text-slate-900">{item.quantity}</span>
+                    <button 
+                      onClick={() => dispatch(updateQuantity({ id: item.id, quantity: item.quantity + 1 }))}
+                      className="p-3 text-slate-400 hover:text-primary-600 transition-colors font-bold"
                     >
                       +
                     </button>
                   </div>
-
-                  {/* Nút xóa */}
+                  
                   <button
                     onClick={() => dispatch(removeFromCart(item.id))}
-                    className="text-red-500 hover:text-red-700 text-sm"
+                    className="text-xs font-bold text-red-500 hover:text-red-600 uppercase tracking-widest flex items-center gap-2"
                   >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
                     Remove
                   </button>
                 </div>
               </div>
+            ))}
 
-              {/* Tổng cho item này */}
-              <div className="text-right">
-                <p className="font-bold">
-                  ${(item.price * item.quantity).toFixed(2)}
-                </p>
-              </div>
+            <div className="flex justify-between items-center pt-6">
+               <Link to="/products" className="text-sm font-bold text-slate-400 hover:text-primary-600 transition-colors flex items-center gap-2">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  </svg>
+                  Continue Shopping
+               </Link>
+               <button 
+                onClick={() => dispatch(clearCart())}
+                className="text-sm font-bold text-slate-400 hover:text-red-500 transition-colors"
+               >
+                 Clear Cart
+               </button>
             </div>
-          ))}
-        </div>
-
-        {/* Order Summary */}
-        <div className="lg:col-span-1">
-          <div className="bg-white rounded-lg shadow p-6 sticky top-4">
-            <h2 className="text-lg font-bold text-gray-900 mb-4">
-              Order Summary
-            </h2>
-
-            <div className="space-y-2 mb-4">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span>${cartTotal.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Shipping</span>
-                <span>Free</span>
-              </div>
-              <div className="border-t pt-2 flex justify-between font-bold">
-                <span>Total</span>
-                <span>${cartTotal.toFixed(2)}</span>
-              </div>
-            </div>
-
-            <Button className="w-full">Proceed to Checkout</Button>
-
-            <Link
-              to="/products"
-              className="block text-center text-blue-600 hover:underline mt-4"
-            >
-              Continue Shopping
-            </Link>
           </div>
+
+          {/* Summary */}
+          <aside className="space-y-6">
+            <div className="card p-8 space-y-8">
+              <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Order Summary</h2>
+              
+              <div className="space-y-4">
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500 font-medium">Subtotal</span>
+                  <span className="text-slate-900 font-bold">${total.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500 font-medium">Shipping</span>
+                  <span className="text-green-500 font-bold">FREE</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-slate-500 font-medium">Estimated Tax</span>
+                  <span className="text-slate-900 font-bold">$0.00</span>
+                </div>
+                <div className="h-px bg-slate-100 my-4" />
+                <div className="flex justify-between items-end">
+                  <span className="text-slate-900 font-black text-lg">Total</span>
+                  <span className="text-primary-600 font-black text-3xl">${total.toFixed(2)}</span>
+                </div>
+              </div>
+
+              <div className="space-y-4 pt-4">
+                <button className="btn btn-primary w-full h-[60px] text-lg shadow-strong">
+                  Checkout Now
+                </button>
+                <div className="flex justify-center gap-4 grayscale opacity-30">
+                   <div className="w-10 h-6 bg-slate-400 rounded" />
+                   <div className="w-10 h-6 bg-slate-400 rounded" />
+                   <div className="w-10 h-6 bg-slate-400 rounded" />
+                </div>
+              </div>
+            </div>
+
+            <div className="p-6 bg-slate-900 rounded-3xl text-white space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center">
+                  <svg className="w-6 h-6 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                </div>
+                <div>
+                  <h4 className="font-bold text-sm">Secure Checkout</h4>
+                  <p className="text-[10px] text-slate-400">Encrypted with 256-bit SSL</p>
+                </div>
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
     </div>

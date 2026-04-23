@@ -16,36 +16,51 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <Link
       to={`/products/${product.id}`}
-      className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow"
+      className="group card overflow-hidden animate-fade-in"
     >
       {/* Ảnh sản phẩm */}
-      <div className="h-48 p-4 flex items-center justify-center bg-gray-100">
+      <div className="aspect-[4/5] p-6 flex items-center justify-center bg-slate-50 relative overflow-hidden">
         <img
           src={product.image}
           alt={product.title}
-          className="h-full object-contain"
+          className="h-full object-contain group-hover:scale-110 transition-transform duration-500 z-10"
         />
+        <div className="absolute inset-0 bg-primary-600/0 group-hover:bg-primary-600/5 transition-colors duration-300" />
+        
+        {/* Quick Add Button Overlay */}
+        <button
+          onClick={handleAddToCart}
+          className="absolute bottom-4 left-4 right-4 bg-white text-slate-900 py-3 rounded-xl font-bold shadow-strong opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-20 hover:bg-primary-600 hover:text-white"
+        >
+          Add to Cart
+        </button>
       </div>
+
       {/* Thông tin sản phẩm */}
-      <div className="p-4">
-        <p className="text-sm text-gray-500 capitalize">{product.category}</p>
-        <h3 className="font-medium text-gray-900 line-clamp-2 mb-2">
+      <div className="p-5 space-y-2">
+        <div className="flex justify-between items-start">
+          <p className="text-[10px] font-bold tracking-widest text-primary-600 uppercase">
+            {product.category}
+          </p>
+          <div className="flex items-center gap-1 text-xs font-bold text-slate-400">
+            <svg className="w-3 h-3 text-yellow-400 fill-current" viewBox="0 0 20 20">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+            </svg>
+            {product.rating.rate}
+          </div>
+        </div>
+        
+        <h3 className="font-bold text-slate-800 line-clamp-1 group-hover:text-primary-600 transition-colors">
           {product.title}
         </h3>
-        <div className="flex items-center justify-between">
-          <span className="text-lg font-bold text-blue-600">
-            {product.price}
+        
+        <div className="flex items-center justify-between pt-2">
+          <span className="text-xl font-black text-slate-900">
+            ${product.price}
           </span>
-          <button
-            onClick={handleAddToCart}
-            className="text-sm bg-blue-600 text-white px-3 py-1 rounded hover:bg-blue-700"
-          >
-            Add
-          </button>
-          <div className="flex items-center text-sm text-gray-500">
-            <span>★ {product.rating.rate}</span>
-            <span className="ml-1">({product.rating.count})</span>
-          </div>
+          <span className="text-[10px] text-slate-400 font-medium italic">
+            {product.rating.count} reviews
+          </span>
         </div>
       </div>
     </Link>
